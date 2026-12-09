@@ -1,8 +1,10 @@
 'use client';
 
 import { Suspense, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
-import { signUpWithEmail } from '@/lib/supabase/auth';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { signUpWithEmail, verifyEmailCode, destinationAfterLogin } from '@/lib/supabase/auth';
+
+const LINK_FAILED_MESSAGE = 'הקישור מהמייל לא עובד באפליקציה הזו. בקשו קוד והקלידו אותו כאן.';
 
 function SignUpFallback() {
   return (
@@ -12,12 +14,23 @@ function SignUpFallback() {
   );
 }
 
+function ErrorBox({ message }: { message: string }) {
+  return (
+    <div role="alert" className="px-4 py-3 bg-danger/10 text-danger rounded-lg text-sm font-medium border border-danger/20">
+      {message}
+    </div>
+  );
+}
+
 function SignUpInner() {
+  const router = useRouter();
   const searchParams = useSearchParams();
-  const inviteToken = searchParams?.get('invite') ?? undefined;
+  const inviteToken = searchParams?.get('invite') ?? null;
+  const linkFailed = !!searchParams?.get('error');
   const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(linkFailed ? LINK_FAILED_MESSAGE : null);
   const [sent, setSent] = useState(false);
 
   const validateEmail = (e: string): boolean => {
@@ -39,36 +52,80 @@ function SignUpInner() {
     }
 
     setLoading(true);
-    const result = await signUpWithEmail(email, inviteToken);
+    const result = await signUpWithEmail(email, inviteToken ?? undefined);
+    setLoading(false);
 
     if (!result.success) {
-      setError(result.error || 'שגיאה בשליחת קישור');
-      setLoading(false);
+      setError(result.error || 'שגיאה בשליחת קוד');
       return;
     }
 
     setSent(true);
   };
 
+  const handleVerify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+
+    const result = await verifyEmailCode(email, code);
+    if (!result.success || !result.userId) {
+      setError(result.error || 'לא הצלחנו להתחבר. נסו שוב.');
+      setLoading(false);
+      return;
+    }
+
+    router.replace(await destinationAfterLogin(result.userId, inviteToken));
+  };
+
   if (sent) {
     return (
       <div className="min-h-screen bg-cream flex flex-col items-center justify-center px-6 py-8">
-        <div className="w-32 h-32 rounded-full bg-accent-bg flex items-center justify-center text-5xl mb-8">
-          📬
+        <div className="w-full max-w-sm flex flex-col gap-8">
+          <div className="flex flex-col items-center gap-3 text-center">
+            <div className="w-24 h-24 rounded-full bg-accent-bg flex items-center justify-center text-4xl">📬</div>
+            <h2 className="text-2xl font-bold">בדקו את המייל</h2>
+            <p className="text-sm text-ink-70 leading-relaxed">
+              שלחנו קוד התחברות לכתובת <span className="ltr font-bold">{email}</span>
+            </p>
+          </div>
+
+          <form onSubmit={handleVerify} className="flex flex-col gap-5">
+            <div className="flex flex-col gap-2">
+              <label htmlFor="email-code" className="text-xs font-bold text-ink-70">קוד מהמייל</label>
+              <input
+                id="email-code"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={12}
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                dir="ltr"
+                disabled={loading}
+                className="input text-center text-2xl tracking-[0.3em]"
+              />
+            </div>
+
+            {error && <ErrorBox message={error} />}
+
+            <button type="submit" disabled={loading} className="btn btn-accent w-full">
+              {loading ? 'מתחבר...' : 'התחברות'}
+            </button>
+          </form>
+
+          <button
+            type="button"
+            onClick={() => {
+              setSent(false);
+              setCode('');
+              setError(null);
+            }}
+            className="btn btn-soft"
+          >
+            שליחה לכתובת אחרת
+          </button>
         </div>
-        <h2 className="text-2xl font-bold text-center mb-3 max-w-sm">בדוק את הדוא״ל שלך</h2>
-        <p className="text-sm text-ink-70 text-center mb-8 max-w-sm leading-relaxed">
-          שלחנו קישור התחברות לכתובת <span className="ltr font-bold">{email}</span>
-        </p>
-        <button
-          onClick={() => {
-            setSent(false);
-            setEmail('');
-          }}
-          className="btn btn-soft"
-        >
-          חזור
-        </button>
       </div>
     );
   }
@@ -84,8 +141,9 @@ function SignUpInner() {
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
-            <label className="text-xs font-bold text-ink-70">כתובת דוא״ל</label>
+            <label htmlFor="signup-email" className="text-xs font-bold text-ink-70">כתובת דוא״ל</label>
             <input
+              id="signup-email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -96,18 +154,14 @@ function SignUpInner() {
             />
           </div>
 
-          {error && (
-            <div className="px-4 py-3 bg-danger/10 text-danger rounded-lg text-sm font-medium border border-danger/20">
-              {error}
-            </div>
-          )}
+          {error && <ErrorBox message={error} />}
 
           <button
             type="submit"
             disabled={loading}
             className="btn btn-accent w-full"
           >
-            {loading ? 'שולח...' : 'שלח קישור התחברות'}
+            {loading ? 'שולח...' : 'שלח קוד התחברות'}
           </button>
         </form>
 

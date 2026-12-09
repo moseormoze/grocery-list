@@ -5,6 +5,45 @@ export interface SignUpResult {
   error?: string;
 }
 
+export type AuthStatus = 'signed-in' | 'signed-out' | 'unreachable';
+
+export const SERVER_UNREACHABLE_MESSAGE = 'אין חיבור לשרת. נסו שוב בעוד רגע.';
+
+const AUTH_CHECK_TIMEOUT_MS = 10_000;
+
+// Supabase reports "could not reach the auth server" in several shapes:
+// a network failure (Safari: "Load failed") arrives as AuthRetryableFetchError,
+// and an HTML error page from Cloudflare (e.g. 526) arrives as AuthUnknownError.
+// None of these mean the user is signed out.
+function isUnreachableError(error: { name?: string; status?: number } | null | undefined): boolean {
+  if (!error) return false;
+  if (error.name === 'AuthRetryableFetchError' || error.name === 'AuthUnknownError') return true;
+  return typeof error.status === 'number' && error.status >= 500;
+}
+
+export async function checkAuthStatus(timeoutMs: number = AUTH_CHECK_TIMEOUT_MS): Promise<AuthStatus> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<AuthStatus>((resolve) => {
+    timer = setTimeout(() => resolve('unreachable'), timeoutMs);
+  });
+
+  const check = (async (): Promise<AuthStatus> => {
+    try {
+      const { data, error } = await supabase.auth.getUser();
+      if (data?.user) return 'signed-in';
+      return isUnreachableError(error) ? 'unreachable' : 'signed-out';
+    } catch {
+      return 'unreachable';
+    }
+  })();
+
+  try {
+    return await Promise.race([check, timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function signUpWithEmail(email: string, inviteToken?: string): Promise<SignUpResult> {
   try {
     const callbackUrl = inviteToken
@@ -20,12 +59,15 @@ export async function signUpWithEmail(email: string, inviteToken?: string): Prom
     });
 
     if (error) {
-      return { success: false, error: error.message };
+      return {
+        success: false,
+        error: isUnreachableError(error) ? SERVER_UNREACHABLE_MESSAGE : error.message,
+      };
     }
 
     return { success: true };
-  } catch (e) {
-    return { success: false, error: String(e) };
+  } catch {
+    return { success: false, error: SERVER_UNREACHABLE_MESSAGE };
   }
 }
 

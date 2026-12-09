@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
+import { outageSafeFetch } from './outage-safe-fetch'
 
 export async function createServerSupabase() {
   const cookieStore = await cookies()
@@ -9,6 +10,7 @@ export async function createServerSupabase() {
         getAll: () => cookieStore.getAll(),
         setAll: (values) => values.forEach(({ name, value, options }) => cookieStore.set(name, value, options)),
       },
+      global: { fetch: outageSafeFetch() },
     },
   )
 }

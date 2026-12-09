@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
 import { routeAfterCallback } from '@/lib/auth/routeAfterCallback';
+import { outageSafeFetch } from '@/lib/supabase/outage-safe-fetch';
 
 // Server-side OAuth/magic-link callback. The PKCE flow stores its code_verifier
 // in HTTP-only cookies set by the browser client when signInWithOtp ran; only a
@@ -27,6 +28,7 @@ export async function GET(request: NextRequest) {
           });
         },
       },
+      global: { fetch: outageSafeFetch() },
     }
   );
 

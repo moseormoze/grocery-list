@@ -1,4 +1,5 @@
 import { createBrowserClient } from '@supabase/ssr';
+import { outageSafeFetch } from './outage-safe-fetch';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -11,7 +12,9 @@ if (!supabaseUrl || !supabaseKey) {
 // for the same origin much more reliably than localStorage, which is fully
 // scoped per WebView context. macro-tracker (NextAuth + JWT cookies) works
 // in PWAs for the same reason; this brings parity.
-export const supabase = createBrowserClient(supabaseUrl, supabaseKey);
+export const supabase = createBrowserClient(supabaseUrl, supabaseKey, {
+  global: { fetch: outageSafeFetch() },
+});
 
 export async function getSession() {
   const { data: { session } } = await supabase.auth.getSession();

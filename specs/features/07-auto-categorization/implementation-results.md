@@ -1,8 +1,14 @@
 # Implementation results: automatic categorization
 
-Date: 2026-11-16
+## Combined release on 2026-11-19
 
-The user approved completing all four tasks continuously. The feature is implemented in the local working tree. The user subsequently reported successfully applying migration 007 through Supabase SQL Editor. No commit, PR or production application deployment has been performed by the assistant.
+The first deployment omitted the copy button. The final release recorded in the local handoff used commit `2150061` on top of `4cbe9b3`. It included both automatic categorization and list copying. [PR #15](https://github.com/moseormoze/grocery-list/pull/15) has since merged into `feature/grocery-list-production` at `30173a6`.
+
+The handoff records a successful Vercel build, the production alias pointing to deployment `dpl_34cHoHAE6LyYYvdh9zqFBze9hS6v`, and a smoke check of the Hebrew sign-in screen. Those checks did not verify signed-in saves, live AI classification or synchronization between two users. The release reused migration 007, which the user had already reported applying.
+
+## Initial implementation on 2026-11-16
+
+The user approved completing all four tasks continuously. At this stage the implementation was local. The user subsequently reported successfully applying migration 007 through Supabase SQL Editor. The commit, pull request and deployment came later.
 
 ## Implemented
 
@@ -36,7 +42,7 @@ The TypeScript/test baseline fixes are narrowly scoped: export the already-teste
 
 No further paid Claude evaluation was run. The previous 53/60 live-model benchmark remains the accepted baseline and does not measure the new end-to-end flow.
 
-## Activation
+## Original activation plan (historical)
 
 User follow-up on 2026-11-16: migration execution succeeded, and the supplied local Docker output confirms `PASS: PostgreSQL memory, normalization, rollback, preservation and RLS scenarios`. This provides execution evidence for the first database test phase. The second `PASS` for concurrent sessions and the final process exit were not included, so concurrency completion remains unconfirmed. Browser and two-user end-to-end checks remain outstanding.
 
@@ -57,7 +63,7 @@ Rollback retains the new preference table to avoid losing learned corrections. F
 
 On 2026-11-16 the user reported that the feature works well and approved production release after correcting the category chevron. The selector now keeps the native select behavior but uses a decorative 18px chevron, centered vertically and inset 16px from the logical end, with reserved text padding and no pointer interception. The 13 editor/page tests and production build passed after this correction. The screenshot identified the problem, but an independent post-fix browser check was not available.
 
-Production deployment remains blocked: the connected GitHub account reports read-only repository access, and Vercel CLI has no existing credentials. Its attempted login discovery also failed because the execution environment could not resolve vercel.com. No production deployment was attempted after these access checks. The user's release authorization is recorded and does not need to be requested again.
+On 2026-11-16, read-only GitHub access and a failed Vercel login blocked deployment. No deployment was attempted that day.
 
 
 ## Release preparation: 2026-11-19
@@ -67,11 +73,8 @@ Production deployment remains blocked: the connected GitHub account reports read
 - Verified: 252 tests in 26 files, TypeScript, lint as part of the production build, and production build all passed. The build used placeholder public Supabase settings, not production credentials.
 - Database integration could not run because the local Docker socket is unavailable. Prior user confirmation of migration 007 remains recorded above. Live two-user verification is still outstanding.
 - Vercel browser inspection confirmed ANTHROPIC_API_KEY exists for Production and the active deployment is still 4cbe9b3. The value was not revealed or tested.
-- Deployment is not complete. GitHub connector reports push=false. GitHub CLI authentication checks fail, and Vercel CLI cannot resolve api.vercel.com.
-- Prepared checkout: /Users/eilonz/Projects/grocery-list/.worktrees/auto-categorization-release
-- For an authenticated terminal with network access, link the checkout to existing project grocery-list in eilonz-team, then run a source deployment with vercel deploy --prod --yes. Do not use --prebuilt because the validation build used placeholder settings. This releases the reviewed working code without merging a PR.
+- At this point GitHub and Vercel access still blocked deployment.
 
+## First deployment attempt on 2026-11-19
 
-## Production verification follow-up: 2026-11-19
-
-The user supplied successful CLI output for deployment AZibud9TGq2k9NwAKQEWVxojXvP8. Vercel browser inspection confirmed Ready, Production, Current, and the grocery-list-indol-two.vercel.app alias. However, its Source viewer shows the original T0 checkout metadata and root files, and the deployed list page imports ItemEditor and isAutoSuccess but lacks CopyListButton and formatCopyList. Therefore automatic-categorization code is deployed, but the intended combined release has not been verified as deployed. The cause of source selection is not yet established. The live site reaches the login screen, so authenticated categorization behavior has not been tested. Use an explicit release source path and explicit existing project in the next deployment, then verify the deployed imports before claiming both features are live.
+The CLI reported success for `AZibud9TGq2k9NwAKQEWVxojXvP8`, and Vercel showed the deployment as current. Its source still used the original T0 checkout. The list page had `ItemEditor` and `isAutoSuccess` but lacked `CopyListButton` and `formatCopyList`. The next deployment used the combined source described at the top of this file.

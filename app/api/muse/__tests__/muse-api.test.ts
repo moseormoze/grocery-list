@@ -92,11 +92,12 @@ it('does not report success when the database fails', async () => {
   failure = { code: 'XX000' }
   expect((await add({ items: [{ name: 'חלב' }] })).status).toBe(500)
 })
-it('lists names and describes only the two allowed operations', async () => {
+it('lists names and describes every operation', async () => {
   const response = await getLists(new Request('https://example.test/api/muse/lists', { headers: { authorization: `Bearer ${key}` } }))
   expect(await response.json()).toEqual({ lists: [home] })
   const spec = await getSpec(new Request('https://example.test/api/muse/openapi.json')).json()
   expect(spec.servers).toEqual([{ url: 'https://example.test' }])
   expect(Object.entries(spec.paths).map(([path, methods]) => [path, Object.keys(methods as object)]))
-    .toEqual([['/api/muse/lists', ['get']], ['/api/muse/items', ['post']]])
+    .toEqual([['/api/muse/lists', ['get']], ['/api/muse/items', ['get', 'post']], ['/api/muse/items/update', ['post']],
+      ['/api/muse/items/remove', ['post']], ['/api/muse/finish', ['post']]])
 })

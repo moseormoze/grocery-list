@@ -2,22 +2,28 @@ import { randomUUID } from 'node:crypto'
 import { resolveCategory } from '@/lib/categorization/resolve'
 import { parseMemory } from '@/lib/categorization/types'
 import { readPayload } from '@/lib/http/read-payload'
-import { museCaller, museFailure, museJson, readLists, readMuseRequest } from '@/lib/muse/api'
+import { chooseList, describeItems, museCaller, museFailure, museJson, readListId, readMuseRequest } from '@/lib/muse/api'
 import { readImportResult, type ConfirmedRow } from '@/lib/text-import/confirmation'
 import { normalizedName } from '@/lib/text-import/preview'
 
 export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
+
+export async function GET(request: Request) {
+  try {
+    const call = museCaller(request)
+    const list = await chooseList(call, readListId(new URL(request.url).searchParams.get('list_id')))
+    if (list instanceof Response) return list
+    return museJson({ list, ...describeItems(await call('muse_items', { p_list_id: list.id })) })
+  } catch (error) { return museFailure(error) }
+}
 
 export async function POST(request: Request) {
   try {
     const call = museCaller(request)
     const input = readMuseRequest(await readPayload(request, 64 * 1024))
-    const lists = readLists(await call('muse_lists'))
-    const list = input.listId ? lists.find(({ id }) => id === input.listId) : lists.length === 1 ? lists[0] : undefined
-    if (!list) {
-      if (!lists.length) return museJson({ error: 'NO_SUPERMARKET_LIST' }, 404)
-      return museJson({ error: input.listId ? 'LIST_NOT_FOUND' : 'CHOOSE_LIST', lists }, input.listId ? 404 : 409)
-    }
+    const list = await chooseList(call, input.listId)
+    if (list instanceof Response) return list
 
     const anthropicKey = process.env.ANTHROPIC_API_KEY ?? ''
     let rows = await Promise.all(input.items.map(async (item): Promise<ConfirmedRow> => {

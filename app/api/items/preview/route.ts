@@ -1,7 +1,7 @@
 import { createServerSupabase } from '@/lib/supabase/server'
 import { readPayload } from '@/lib/http/read-payload'
 import { SaveError } from '@/lib/categorization/service'
-import { AI_VERSION, classifyWithClaude } from '@/lib/categorization/claude'
+import { resolveCategory } from '@/lib/categorization/resolve'
 import { isRecord, parseMemory, type SupermarketCategory } from '@/lib/categorization/types'
 import { parseGroceries, TooManyImportItems } from '@/lib/text-import/parser'
 import { normalizedName, reviewRows, type PendingItem } from '@/lib/text-import/preview'
@@ -29,11 +29,7 @@ async function pendingItems(db: Database, listId: string): Promise<PendingItem[]
 async function category(db: Database, listId: string, name: string, key: string): Promise<SupermarketCategory> {
   const { data, error } = await db.rpc('get_supermarket_categorization', { p_list_id: listId, p_name: name })
   if (error) throw new SaveError(error.code === '42501' ? 403 : 500)
-  const memory = parseMemory(data)
-  if (memory.manual_section_id) return memory.manual_section_id
-  if (memory.ai_section_id && memory.ai_version === AI_VERSION) return memory.ai_section_id
-  try { return await classifyWithClaude(name, { key }) ?? 'other' }
-  catch { return 'other' }
+  return resolveCategory(parseMemory(data), name, key)
 }
 
 export async function POST(request: Request) {

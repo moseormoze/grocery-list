@@ -51,6 +51,8 @@ try {
   await sql(await readFile(path.join(root, 'lib/db/tests/007_auto_categorization.sql'), 'utf8'))
   await sql(await readFile(path.join(root, 'lib/db/migrations/009_text_import.sql'), 'utf8'))
   await sql(await readFile(path.join(root, 'lib/db/tests/009_text_import.sql'), 'utf8'))
+  await sql(await readFile(path.join(root, 'lib/db/migrations/010_muse_connector.sql'), 'utf8'))
+  await sql(await readFile(path.join(root, 'lib/db/tests/010_muse_connector.sql'), 'utf8'))
   console.log('PASS: PostgreSQL memory, normalization, rollback, preservation and RLS scenarios')
   await sql(`
     insert into public.households(id) values('81000000-0000-0000-0000-000000000001');

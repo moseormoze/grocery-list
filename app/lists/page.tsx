@@ -258,7 +258,7 @@ export default function ListsPage() {
             </div>
             <h1 className="text-3xl font-bold leading-tight">הרשימות שלנו</h1>
           </div>
-          <button className="icon-btn text-lg">
+          <button className="icon-btn text-lg" aria-label={t('muse.open')} onClick={() => router.push('/muse')}>
             <Settings size={20} />
           </button>
         </div>

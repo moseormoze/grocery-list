@@ -20,8 +20,7 @@ function ProgressBadge({ type, ticked, total }: { type: ListType; ticked: number
     return <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold" style={{ background: '#EDF2E8', color: '#46613F' }}>{getProgressLabel(type, ticked, total)}</span>;
   }
   return (
-    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-accent-bg text-accent-dark">
-      <span className="w-1.5 h-1.5 rounded-full bg-accent-dark" />
+    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-accent-bg text-accent-dark">
       <span className="ltr">{ticked} מתוך {total}</span>
     </span>
   );
@@ -164,10 +163,9 @@ export function ListCard({ list, onOpen, ticked, total, onDelete }: { list: List
             <div className="text-lg font-bold leading-tight truncate">{list.name}</div>
             <div className="flex items-center gap-1.5 flex-wrap">
               <span
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold"
+                className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold"
                 style={{ background: type.tint, color: '#1C1B17' }}
               >
-                <EmojiIcon emoji={type.emoji} />
                 {type.label}
               </span>
               <ProgressBadge type={list.type} ticked={ticked} total={total} />

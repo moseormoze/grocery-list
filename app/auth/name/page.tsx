@@ -94,17 +94,16 @@ function NamePageInner() {
         <div className="flex flex-col gap-2 text-center">
           <div className="text-5xl">👤</div>
           <h1 className="text-3xl font-bold">מה שמך?</h1>
-          <p className="text-sm text-ink-70">נשתמש בשם הזה כדי להזכיר את זהותך</p>
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
-            <label className="text-xs font-bold text-ink-70">שם מלא</label>
+            <label htmlFor="full-name" className="text-xs font-bold text-ink-70">שם מלא</label>
             <input
+              id="full-name"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="שם שלך"
               disabled={loading}
               className="input"
             />

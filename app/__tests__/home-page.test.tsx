@@ -32,7 +32,7 @@ describe('Home page auth check', () => {
     mock.checkAuthStatus.mockResolvedValueOnce('unreachable');
     render(<Home />);
     expect(await screen.findByText('אין חיבור לשרת')).toBeInTheDocument();
-    expect(screen.getByText('לא צריך להתחבר מחדש. נסו שוב בעוד רגע.')).toBeInTheDocument();
+    expect(screen.getByText('לא צריך להתחבר מחדש.')).toBeInTheDocument();
     expect(mock.push).not.toHaveBeenCalled();
   });
 

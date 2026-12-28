@@ -109,7 +109,6 @@ export default function InvitePage() {
         ) : (
           <div className="flex flex-col gap-4">
             <div className="p-4 bg-surface rounded-2xl border border-ink-06">
-              <p className="text-xs font-bold text-ink-70 mb-2">קישור הזמנה:</p>
               <code className="text-xs word-break block mb-3 ltr font-mono p-2 bg-ink-06 rounded text-ink">
                 {inviteUrl}
               </code>

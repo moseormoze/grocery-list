@@ -33,10 +33,7 @@ function CreateListButton({ onClick }: { onClick: () => void }) {
       <div className="w-14 h-14 rounded-lg bg-accent-bg flex items-center justify-center text-2xl flex-shrink-0">
         +
       </div>
-      <div className="flex-1 text-right">
-        <div className="font-bold text-lg">צור רשימה חדשה</div>
-        <div className="text-xs text-ink-50">תופיע אצל שניכם מיד</div>
-      </div>
+      <div className="flex-1 text-right font-bold text-lg">צור רשימה חדשה</div>
     </button>
   );
 }
@@ -376,7 +373,7 @@ export default function ListsPage() {
                         </div>
                         <div className="flex-1 text-right">
                           <div className="font-bold text-base">{typeInfo.label}</div>
-                          <div className="text-xs text-ink-50">{typeInfo.createSubtitle}</div>
+                          {typeInfo.createSubtitle && <div className="text-xs text-ink-50">{typeInfo.createSubtitle}</div>}
                         </div>
                         {newListType === type && (
                           <div className="text-accent-dark font-bold">✓</div>
@@ -387,12 +384,9 @@ export default function ListsPage() {
                 </div>
               </div>
 
-              <div className="bg-surface rounded-2xl p-3 flex items-start gap-2 border border-ink-06">
-                <span className="text-lg flex-shrink-0">👥</span>
-                <div className="text-xs text-ink-70 leading-relaxed">
-                  הרשימה תהיה משותפת אוטומטית עם <b>השותף שלך</b>.
-                </div>
-              </div>
+              <p className="text-xs text-ink-70 leading-relaxed">
+                הרשימה תהיה משותפת אוטומטית עם <b>השותף שלך</b>.
+              </p>
             </div>
           </div>
         </div>
@@ -403,7 +397,7 @@ export default function ListsPage() {
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
           <div className="bg-cream rounded-2xl p-6 w-full max-w-sm">
             <h2 className="text-lg font-bold mb-2 text-right">למחוק את הרשימה?</h2>
-            <p className="text-sm text-ink-70 mb-6 text-right">{"רשימת: \"" + deleteConfirm.listName + "\" תימחק לתמיד"}</p>
+            <p className="text-sm text-ink-70 mb-6 text-right">{"\"" + deleteConfirm.listName + "\" תימחק לתמיד"}</p>
             <div className="flex gap-3">
               <button
                 onClick={() => setDeleteConfirm({ show: false, listId: null, listName: '' })}

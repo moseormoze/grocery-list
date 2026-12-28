@@ -9,7 +9,7 @@ type ListTypeMeta = {
   emoji: string;
   tint: string;
   categoryCount: number;
-  createSubtitle: string;
+  createSubtitle?: string;
   listNamePlaceholder: string;
   itemNamePlaceholder: string;
   itemQtyPlaceholder: string;
@@ -21,7 +21,6 @@ export const LIST_TYPE_META: Record<ListType, ListTypeMeta> = {
     emoji: '🛒',
     tint: '#FBE5DC',
     categoryCount: 11,
-    createSubtitle: messages.lists.defaultTypeSubtitle,
     listNamePlaceholder: messages.lists.listNamePlaceholder,
     itemNamePlaceholder: messages.lists.supermarketItemPlaceholder,
     itemQtyPlaceholder: messages.lists.supermarketQtyPlaceholder,
@@ -31,7 +30,6 @@ export const LIST_TYPE_META: Record<ListType, ListTypeMeta> = {
     emoji: '💊',
     tint: '#E4EEF3',
     categoryCount: 7,
-    createSubtitle: messages.lists.defaultTypeSubtitle,
     listNamePlaceholder: messages.lists.listNamePlaceholder,
     itemNamePlaceholder: messages.lists.pharmacyItemPlaceholder,
     itemQtyPlaceholder: messages.lists.pharmacyQtyPlaceholder,
@@ -41,7 +39,6 @@ export const LIST_TYPE_META: Record<ListType, ListTypeMeta> = {
     emoji: '🏠',
     tint: '#F2E9D5',
     categoryCount: 6,
-    createSubtitle: messages.lists.defaultTypeSubtitle,
     listNamePlaceholder: messages.lists.listNamePlaceholder,
     itemNamePlaceholder: messages.lists.houseItemPlaceholder,
     itemQtyPlaceholder: messages.lists.houseQtyPlaceholder,

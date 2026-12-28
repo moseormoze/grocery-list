@@ -84,7 +84,7 @@ export default function MusePage() {
         </button>
         <div className="flex flex-col gap-2">
           <h1 className="text-3xl font-bold leading-tight">{t('muse.title')}</h1>
-          <p className="text-base text-ink-70 leading-relaxed">{t('muse.description')}</p>
+          {!connection && <p className="text-base text-ink-70 leading-relaxed">{t('muse.description')}</p>}
         </div>
 
         {(failed || status === 'unavailable') && (

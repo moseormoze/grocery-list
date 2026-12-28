@@ -167,7 +167,7 @@ export default function ListDetailPage() {
           </div>
           <div className="flex-1 min-w-0 flex flex-col">
             <div className="font-bold text-base truncate">{list.name}</div>
-            <div className="text-xs text-ink-50">{typeInfo.label} · משותפת</div>
+            <div className="text-xs text-ink-50">{typeInfo.label}</div>
           </div>
           {list.type === 'supermarket' && (
             <>
@@ -342,7 +342,7 @@ export default function ListDetailPage() {
             onClick={() => setShowConfirmTrip(true)}
             className="btn btn-primary w-full"
           >
-            סיימתי קניות · {tickedCount}
+            סיימתי קניות
           </button>
         )}
         <button
@@ -385,7 +385,7 @@ export default function ListDetailPage() {
           <div className="bg-cream rounded-2xl p-6 max-w-sm w-4/5 shadow-modal">
             <h2 className="text-lg font-bold mb-2">סיימתי את הקניות?</h2>
             <p className="text-sm text-ink-70 mb-6">
-              {tickedCount} פריטים שסומנו יוסרו מהרשימה. המשך?
+              {tickedCount} פריטים שסומנו יוסרו מהרשימה.
             </p>
             <div className="flex gap-3">
               <button

@@ -31,7 +31,7 @@ export default function Home() {
         <div className="w-full max-w-sm flex flex-col items-center gap-4 text-center" role="alert">
           <div className="text-5xl">📡</div>
           <h1 className="text-2xl font-bold">אין חיבור לשרת</h1>
-          <p className="text-sm text-ink-70 leading-relaxed">לא צריך להתחבר מחדש. נסו שוב בעוד רגע.</p>
+          <p className="text-sm text-ink-70 leading-relaxed">לא צריך להתחבר מחדש.</p>
           <button type="button" onClick={checkAuth} className="btn btn-accent w-full mt-4">
             נסו שוב
           </button>

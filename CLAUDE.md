@@ -65,6 +65,7 @@ Features are numbered sequentially: `01-auth`, `02-list-core`, etc. Number refle
 - One PR per task. Commit messages reference the feature folder.
 - No comments unless explaining non-obvious *why*.
 - Prefer editing over creating files.
+- Before showing a new or changed screen, apply `.claude/skills/deslop-ui/SKILL.md`. Even so, keep accessible names, privacy text, what failed and what to do, what can't be undone, and every control. This project's own rules and approved copy win.
 
 ## What the User Does
 
